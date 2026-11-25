@@ -19,6 +19,9 @@ AppServices (wiring, background worker, session and report state)
     |
     +--> ReportService (Markdown session reports)
     |
+    +--> Programming module (ProgrammingExerciseGenerator, ProgrammingRunner,
+    |         ProcessRunner, ProgrammingToolchain)
+    |
     +--> Desktop automation (MouseController, KeyboardController,
               ScreenController, DesktopController, ExcelDesktopAutomation)
 ```
@@ -51,6 +54,20 @@ AppServices (wiring, background worker, session and report state)
 - `DesktopController` owns cancellation and guarantees that pressed keys and
   mouse buttons are released on cancellation, failure or close.
 
+### Programming package
+
+- `ProgrammingExercise`, `ProgrammingTestCase` and `ProgrammingResult` are
+  immutable data. They contain no JavaFX, file or process code.
+- `ProgrammingExerciseGenerator` derives expected output from the generated input;
+  source templates exist for each language.
+- `ProgrammingToolchain` resolves tools from `PATH` and `java.home` without running
+  a probe binary.
+- `ProcessRunner` executes a command list without a shell, with stdin, captured
+  output and a timeout.
+- `ProgrammingRunner` creates a new workspace per attempt, compiles when required
+  and passes only when every test case matches.
+- The module does not depend on the Excel engine.
+
 ### Session and reporting
 
 - `SessionManager` uses an injectable monotonic ticker, so tests control time.
@@ -65,6 +82,8 @@ AppServices (wiring, background worker, session and report state)
 3. Session state is guarded by `synchronized` methods.
 4. Execution logs use a thread-safe list.
 5. Shutdown stops an active session and waits briefly for worker completion.
+6. Programming exercises compile and run on the worker executor; only result
+   rendering happens on the JavaFX thread.
 
 ## Safety rules
 
@@ -73,3 +92,7 @@ AppServices (wiring, background worker, session and report state)
 - Live automation validates cell/range references before typing.
 - Cancellation releases all pressed keys and mouse buttons.
 - No infinite task loop exists: one task is generated and run per request.
+- Programming commands are passed as argument lists, never through a shell, and
+  every compilation and test case has a timeout.
+- A programming exercise is reported as passed only when compilation succeeds and
+  every test case matches.

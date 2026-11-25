@@ -14,7 +14,7 @@
 | Storage | Local filesystem |
 | Future Database | SQLite (optional) |
 | Current Version | 0.1.0 |
-| Development Status | MVP complete (Phases 1-9); Phase 10 future |
+| Development Status | Complete (Phases 1-10) |
 
 See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) for per-phase
 implementation and verification details.
@@ -62,7 +62,7 @@ The primary objectives are:
 9. Implement safe Start, Pause, Resume and Stop operations.
 10. Maintain execution logs and task history.
 11. Save completed workbooks locally.
-12. Keep the architecture ready for future programming automation.
+12. Keep programming automation independent of the Excel engine.
 
 ## 3. Technology Stack
 
@@ -493,7 +493,7 @@ The dashboard should display:
 
 - Application name.
 - Excel automation module.
-- Future programming module.
+- Programming automation module.
 - Session duration.
 - Current task.
 - Session progress.
@@ -758,26 +758,31 @@ Acceptance criteria:
 
 **Objective:** Introduce a separate programming practice module.
 
-This phase is not part of the initial MVP.
+The module is independent of the Excel engine and is implemented as its own
+package and screen.
 
-Future capabilities:
+Implemented capabilities:
 
-- Terminal interaction.
-- Code exercise generation.
-- Source file creation.
-- Language selection.
-- Compilation and execution.
-- Test validation.
-- Execution logs.
+- Language selection: Java, Python, C and Go.
+- Difficulty-aware code exercise generation with instructions and source templates.
+- Source files written to a fresh workspace per run.
+- Compilation and execution without a shell, with a hard timeout for compilation
+  and for every test case.
+- stdin/stdout test validation; an exercise passes only when compilation succeeds
+  and every test case matches.
+- Toolchain detection that reports a missing compiler or interpreter instead of
+  failing silently.
+- Execution logs and a dedicated Programming screen with the last result and
+  workspace location.
 
-Potential languages:
+Programming automation remains independent of the Excel engine.
 
-- Java.
-- Python.
-- C.
-- Go.
+Acceptance criteria:
 
-Programming automation must remain independent of the Excel engine.
+- A missing toolchain produces an explicit failure, never a pass.
+- A compile error or timeout produces a failure.
+- Every run uses a new workspace, so previous outputs cannot be reused accidentally.
+- Generated exercises are deterministic for a given seed.
 
 ## 11. Testing Strategy
 
@@ -794,6 +799,7 @@ Every major component must have tests.
 | TaskValidator | Correct and incorrect results |
 | SessionManager | Timer, pause, resume and stop |
 | WorkbookService | Saving and workbook inspection |
+| ProgrammingRunner | Compilation, execution, timeouts and test validation |
 
 Use JUnit 5 for unit tests.
 
@@ -807,6 +813,8 @@ Desktop interaction tests should use a controlled test environment and a dedicat
 - Apache Maven.
 - An installed desktop spreadsheet application.
 - Supported desktop graphical environment.
+- Optional: a Python, C or Go toolchain to use those programming exercises. Java
+  exercises use the JDK itself.
 
 ### Verify Java
 
@@ -904,7 +912,10 @@ The first usable release should contain:
 - Basic session management.
 - Execution logs.
 
-The programming module, cloud services, AI integration and advanced reporting are outside the initial MVP.
+Cloud services, AI integration and advanced reporting are outside the initial MVP.
+
+Phase 10 extends the release with a separate programming practice module; it does
+not change the Excel engine or the MVP scope above.
 
 ## 15. Definition of Done
 
@@ -922,6 +933,8 @@ The initial MVP is considered complete when:
 - Tasks can be validated.
 - Session controls operate reliably.
 - Errors are logged.
+- Programming exercises can be generated, compiled, executed and validated against
+  real test cases, with missing toolchains and failures reported as failures.
 - No critical tests are failing.
 
 ---

@@ -12,7 +12,8 @@ next one begins. See docs/IMPLEMENTATION_STATUS.md for evidence and limitations.
 [x] Phase 7  - Validation: POI workbook inspection, formula and result checks
 [x] Phase 8  - Session management: presets, custom duration, pause/resume/stop
 [x] Phase 9  - Reporting and history: Markdown session reports and history screen
-[ ] Phase 10 - Programming automation: future work, not part of the initial MVP
+[x] Phase 10 - Programming automation: language selection, exercise generation, compile,
+               run, test validation and programming screen
 
 Notes:
 - Live spreadsheet interaction is implemented but cannot be automated-tested here

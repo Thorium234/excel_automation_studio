@@ -57,6 +57,12 @@ public final class AppConfig {
         return parent == null ? output.resolve("reports") : parent.resolve("reports");
     }
 
+    public Path getProgrammingDirectory() {
+        Path output = getOutputDirectory().toAbsolutePath().normalize();
+        Path parent = output.getParent();
+        return parent == null ? output.resolve("programming") : parent.resolve("programming");
+    }
+
     public void setOutputDirectory(Path directory) {
         set(OUTPUT_DIRECTORY, Objects.requireNonNull(directory, "directory").toString());
     }

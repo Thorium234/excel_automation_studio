@@ -33,6 +33,11 @@ public class DashboardController {
     }
 
     @FXML
+    private void showProgramming() {
+        open(View.PROGRAMMING);
+    }
+
+    @FXML
     private void showSettings() {
         open(View.SETTINGS);
     }

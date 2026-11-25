@@ -16,7 +16,7 @@ verified, and what remains deliberately out of scope.
 | 7 | Formula and result validation (`PoiTaskValidator`) | Complete |
 | 8 | Session management (`SessionManager`, `SessionConfig`) | Complete |
 | 9 | Reporting and history (`ReportService`, history screen) | Complete |
-| 10 | Programming automation | Not part of the MVP; not implemented |
+| 10 | Programming automation (`ProgrammingRunner`, programming screen) | Complete |
 
 ## Verification
 
@@ -24,7 +24,8 @@ Verification is limited by the build environment: Maven cannot reach Maven Centr
 and no spreadsheet application is installed. Compilation and tests are therefore run
 with `javac` and the JUnit Platform directly against the locally cached artifacts.
 
-Current suite: 115 tests, all passing. The suite includes:
+Current suite: 143 tests, 142 passing, 1 aborted because no C compiler is
+installed (the test uses an assumption and skips). The suite includes:
 
 - Mouse, keyboard, screen and desktop-controller tests using a fake robot backend.
 - Dataset, formula, task-generator and address tests.
@@ -33,6 +34,9 @@ Current suite: 115 tests, all passing. The suite includes:
 - Validator tests that deliberately corrupt a workbook and confirm failure.
 - Session lifecycle tests with an injected monotonic clock.
 - Report tests, including no-overwrite behaviour and history listing.
+- Programming tests: generator determinism and data validity, process stdin/stdout
+  capture, timeout killing, compile-error handling and real compile/run validation
+  for each installed toolchain.
 - FXML contract tests, so every `fx:id` and `onAction` matches its controller.
 
 ## Phase 1: Foundation
@@ -104,6 +108,23 @@ Current suite: 115 tests, all passing. The suite includes:
 - The History screen lists reports newest first, previews the selected report and
   opens the reports folder.
 
+## Phase 10: Programming automation
+
+- `Language` supports Java, Python, C and Go; each exercise is pure data in
+  `ProgrammingExercise`.
+- `ProgrammingExerciseGenerator` creates difficulty-aware exercises whose expected
+  output is derived from the generated input. Java, Python, C and Go source
+  templates are included with the exercise.
+- `ProgrammingToolchain` locates installed compilers/interpreters by inspecting the
+  file system and `PATH`; it never launches a probe executable.
+- `ProcessRunner` runs a command without a shell, supplies stdin, captures stdout
+  and stderr and kills the process after a timeout.
+- `ProgrammingRunner` writes each attempt to a fresh directory, compiles when
+  needed, runs every test case and reports success only when compilation and all
+  cases pass. Missing toolchains, compile errors and timeouts are explicit failures.
+- The Programming screen generates an exercise, shows instructions, test cases and
+  source, and runs it on the shared worker executor without blocking JavaFX.
+
 ## Known limitations
 
 - Apache POI is used for deterministic practice workbooks. It is not treated as
@@ -114,4 +135,6 @@ Current suite: 115 tests, all passing. The suite includes:
 - Maven dependency resolution is blocked here, so the suite is executed with
   `javac` plus the JUnit Platform launcher against cached jars. `mvn test` should
   be re-run in a networked environment before release.
-- Programming automation (Phase 10) is intentionally absent from the MVP.
+- Programming exercises for C and Go require their toolchains to be installed; the
+  UI reports a missing toolchain instead of attempting to run. Toolchain detection
+  depends on the process `PATH`.

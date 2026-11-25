@@ -15,6 +15,10 @@ import com.excelstudio.excel.PoiTaskValidator;
 import com.excelstudio.excel.TaskGenerator;
 import com.excelstudio.excel.WorkbookTaskExecutor;
 import com.excelstudio.model.TaskResult;
+import com.excelstudio.programming.ProgrammingExercise;
+import com.excelstudio.programming.ProgrammingExerciseGenerator;
+import com.excelstudio.programming.ProgrammingResult;
+import com.excelstudio.programming.ProgrammingRunner;
 import com.excelstudio.service.ExecutionLog;
 import com.excelstudio.service.ReportService;
 import com.excelstudio.service.WorkbookService;
@@ -32,6 +36,8 @@ public final class AppServices {
     private final AppConfig config;
     private final WorkbookService workbooks = new WorkbookService();
     private final TaskGenerator generator = new TaskGenerator();
+    private final ProgrammingExerciseGenerator programmingGenerator = new ProgrammingExerciseGenerator();
+    private final ProgrammingRunner programmingRunner = new ProgrammingRunner();
     private final ExcelTaskEngine engine;
     private final ReportService reports;
     private final ExecutionLog log = new ExecutionLog();
@@ -86,6 +92,30 @@ public final class AppServices {
 
     public TaskGenerator generator() {
         return generator;
+    }
+
+    public ProgrammingExerciseGenerator programmingGenerator() {
+        return programmingGenerator;
+    }
+
+    public ProgrammingRunner programmingRunner() {
+        return programmingRunner;
+    }
+
+    /**
+     * Runs a programming exercise in its own workspace and writes the outcome to the
+     * shared execution log. Call this from a worker thread; it blocks until the tests
+     * finish or time out.
+     */
+    public ProgrammingResult runProgramming(ProgrammingExercise exercise) {
+        ProgrammingResult result = programmingRunner.execute(exercise, config.getProgrammingDirectory());
+        log.add("Programming exercise “" + exercise.title() + "” " + result.summary().lines()
+                .findFirst().orElse(result.passed() ? "PASSED" : "FAILED"));
+        return result;
+    }
+
+    public Path programmingDirectory() {
+        return config.getProgrammingDirectory();
     }
 
     public ExcelTaskEngine engine() {

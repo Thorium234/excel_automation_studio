@@ -6,6 +6,7 @@ package com.excelstudio.ui;
 public enum View {
     HOME("Dashboard", "/fxml/home.fxml"),
     EXCEL("Excel", "/fxml/excel.fxml"),
+    PROGRAMMING("Programming", "/fxml/programming.fxml"),
     HISTORY("History", "/fxml/history.fxml"),
     SETTINGS("Settings", "/fxml/settings.fxml");
 

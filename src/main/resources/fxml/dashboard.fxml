@@ -17,6 +17,7 @@
             <Label text="WORKSPACE" styleClass="sidebar-section"/>
             <Button text="Dashboard" onAction="#showHome" maxWidth="Infinity" styleClass="nav-button"/>
             <Button text="Excel" onAction="#showExcel" maxWidth="Infinity" styleClass="nav-button"/>
+            <Button text="Programming" onAction="#showProgramming" maxWidth="Infinity" styleClass="nav-button"/>
             <Button text="History" onAction="#showHistory" maxWidth="Infinity" styleClass="nav-button"/>
             <Button text="Settings" onAction="#showSettings" maxWidth="Infinity" styleClass="nav-button"/>
         </VBox>

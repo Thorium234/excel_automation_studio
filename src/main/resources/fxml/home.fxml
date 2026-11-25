@@ -72,7 +72,7 @@
             <Label text="Modules" styleClass="card-title-small"/>
             <Label text="Excel automation: generate a task, run it in a practice workbook and validate the saved result."
                    wrapText="true" styleClass="card-subtitle"/>
-            <Label text="Programming automation: planned for a later phase and not part of the initial release."
+            <Label text="Programming automation: generate code exercises, compile them and verify their output against real test cases."
                    wrapText="true" styleClass="card-subtitle"/>
         </VBox>
     </VBox>
